@@ -64,3 +64,10 @@ def test_app():
     assert not at.exception and not at.error and at.toggle
     at.toggle[0].set_value(True).run()
     assert not at.exception
+
+
+def test_radiometry():
+    from src.satellite import reflectance_offset
+
+    assert reflectance_offset("03.01") == 0
+    assert 1800 * 0.0001 + reflectance_offset("05.11") == pytest.approx(800 * 0.0001)

@@ -6,6 +6,10 @@ Classify a Sentinel-2 RGB tile, inspect the evidence and review possible changes
 
 [Open the executed learning notebook](Learn_TerraWatch.ipynb) · [Test metrics](reports/test.json) · Original notebooks [Week 2](archive/week_2_cv.ipynb) and [Week 3](archive/week3cv.ipynb)
 
+## Deploy
+
+[Deploy TerraWatch on Streamlit Community Cloud](https://share.streamlit.io/deploy?repository=StarAv18%2F-Satellite-Image-Classification-using-ResNet-18-CSOT-26-&branch=main&mainModule=app.py). Sign in with GitHub, verify main and app.py, then choose Python 3.12 under Advanced settings. Linux x86-64 uses checksum-pinned CPU wheels. No secrets are required for public Sentinel-2 data.
+
 ## Start locally
 
 Use Python 3.12 (tested on Linux 3.12.14). From the checkout run the following in Bash.
@@ -47,6 +51,6 @@ The alternative `python -m src.train --seed 42 --epochs 10 --batch-size 32` fine
 
 ## Change review
 
-Click near Bengaluru to select a 3.2 km square. Compare January–February observations using the Microsoft Planetary Computer STAC and signed Sentinel-2 L2A assets. Network access to the catalog, Azure storage and map tiles is required. The search examines up to six low-cloud candidates per window under 20% scene cloud. Both are warped to a shared 10 m EPSG:32643 grid. RGB uses bilinear resampling, asset scale/offset or raster metadata (fallback 0.0001 and zero), then linear clipping at 0.30 reflectance. Check radiometry against scene metadata before interpreting changes. This rendering has not been validated against local labels.
+Click near Bengaluru to select a 3.2 km square. Compare January–February observations using the Microsoft Planetary Computer STAC and signed Sentinel-2 L2A assets. Network access to the catalog, Azure storage and map tiles is required. The search examines up to six low-cloud candidates per window under 20% scene cloud. Both are warped to a shared 10 m EPSG:32643 grid. RGB uses bilinear resampling, asset scale/offset or raster metadata (fallback scale 0.0001, offset −0.1 from Sentinel-2 processing baseline 04.00 onward and zero before that), then linear clipping at 0.30 reflectance. Check radiometry against scene metadata before interpreting changes. This rendering has not been validated against local labels.
 
-Nearest-neighbour SCL classes 4–6 define usable pixels. Common coverage must reach 90% per tile. Excluded pixels are filled identically. Tile IDs run left to right from the top. Orange outlines flag differing dominant labels. Cloud, seasonal and sensor effects can look like changes. Shares use only valid pairs and do not measure land area. Source imagery contains modified Copernicus Sentinel data. Offline tests cover identical scenes and cloud exclusion. The live catalog returned HTTP 403 in the build environment.
+Nearest-neighbour SCL classes 4–6 define usable pixels. Common coverage must reach 90% per tile. Excluded pixels are filled identically. Tile IDs run left to right from the top. Orange outlines flag differing dominant labels. Cloud, seasonal and sensor effects can look like changes. Shares use only valid pairs and do not measure land area. Source imagery contains modified Copernicus Sentinel data. Offline tests cover identical scenes and cloud exclusion. A live browser check at 12.97° N, 77.59° E compared 18 February 2020 with 21 February 2025. All 25 pairs were usable and three were flagged for review. Download the [review PDF](reports/bengaluru.pdf) or [tile CSV](reports/bengaluru.csv).
