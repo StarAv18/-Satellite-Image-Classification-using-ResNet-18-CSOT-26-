@@ -14,28 +14,23 @@ st.set_page_config(
 )
 torch.set_num_threads(2)
 pretty = lambda s: re.sub(r"(?<!^)([A-Z])", r" \1", s).replace("Sea Lake", "Sea / Lake")
-st.html("""<style>
-.block-container{max-width:1160px;padding:3.8rem 2rem 2rem}
-[data-testid=stHeader]{background:transparent}
-[data-testid=stVerticalBlockBorderWrapper], [data-testid=stVerticalBlock]:has(>div:first-child .panel){background:white;border-radius:18px}
-[data-testid=stImage] img{border-radius:12px}
-[data-baseweb=tab-list]{gap:32px}
-[data-baseweb=tab] p{font-weight:600;font-size:16px}
-.hero{position:relative;background:#0a3330;border-radius:20px;color:#fff;overflow:hidden;padding:28px 34px}
-.hero:before{content:"";position:absolute;right:-100px;top:-140px;width:550px;height:430px;transform:rotate(-30deg);background:repeating-radial-gradient(ellipse 50% 27%,transparent 0 12px,rgba(148,247,184,.42) 13px,transparent 14px);mask-image:radial-gradient(ellipse,black,transparent 73%)}
-.hero strong{font-size:clamp(30px,4vw,46px);letter-spacing:-2px;line-height:1.35}
-.hero span{color:#b6f394}
-.hero div{position:relative}
-.kicker{font: bold 11px monospace;letter-spacing:2px;color:#18755d;text-transform:uppercase}
-.hero .kicker{color:#b6f394}
-.track{height:9px;background:#ebf1ee;border-radius:9px;margin:6px 0 18px}
-.track div{height:9px;border-radius:9px}
-.big{font-size:32px;letter-spacing:-1px;font-weight:700;margin:5px 0 16px}
-.credit{text-align:center;color:#48645d;border-top:1px solid #cedbd4;padding:24px;margin-top:26px;font-size:14px}
-</style>""")
-st.html("""<section class="hero">
-<div class="kicker">◈ &nbsp; Earth observation &nbsp; / &nbsp; Sentinel-2</div>
-<div><strong>TerraWatch <span>AI</span></strong><br>Explore land cover and review change from space.</div></section>""")
+st.html(Path(__file__).with_name("dashboard.css"))
+st.html("""
+<section class="terra-hero" aria-labelledby="terra-title">
+  <div class="terra-kicker">Earth observation studio</div>
+  <h1 id="terra-title">TerraWatch <span>AI</span></h1>
+  <p>Identify land cover from satellite imagery and review what may have changed over time.</p>
+  <div class="terra-chips"><span>Sentinel-2 imagery</span><span>10 land-cover classes</span><span>Bengaluru change review</span></div>
+</section>
+""")
+
+
+def section(kicker, title, subtitle):
+    """Render a heading from fixed, application-authored copy."""
+    st.html(f"""<section class="terra-section">
+        <div class="terra-kicker">{kicker}</div>
+        <h2>{title}</h2><p>{subtitle}</p>
+    </section>""")
 
 
 @st.cache_resource
@@ -45,11 +40,13 @@ def cached(digest):
 
 def classify():
     files = sorted(Path("samples").glob("*.jpg"))
-    st.caption(
-        "Use a single RGB satellite tile covering about 640 × 640 m (64 × 64 pixels). Photos, labels and city-scale maps can mislead the model."
+    section(
+        "01 / Tile lab", "Classify a satellite tile",
+        "Start with a sample or upload a single RGB satellite tile covering roughly 640 × 640 m.",
     )
-    a, b = st.columns([1, 1.2], gap="large")
-    with a:
+    a, b = st.columns([1, 1.1], gap="medium")
+    with a, st.container(border=True):
+        st.html('<div class="terra-label"><span class="terra-kicker">Input image</span><span class="terra-pill">RGB tile</span></div>')
         if files:
             sample = st.selectbox(
                 "Sample scene",
@@ -87,17 +84,19 @@ def classify():
         order = p.argsort()[::-1]
         top = order[0]
         st.html(
-            f'<div class="kicker panel">Dominant land cover</div><div class="big">{pretty(labels[top])}</div>'
+            f'<div class="terra-prediction"><span class="terra-kicker">Predicted land cover</span><strong>{pretty(labels[top])}</strong></div>'
         )
+        st.caption("Top 3 model scores")
         for i in order[:3]:
-            color = "#008366" if i == top else "#8cb8a9"
+            tone = " is-top" if i == top else ""
             st.html(
-                f'<b>{pretty(labels[i])}</b><b style="float:right">{p[i]:.1%}</b><div class="track"><div style="background:{color};width:{100 * p[i]}%"></div></div>'
+                f'<div class="terra-score{tone}"><div><span>{pretty(labels[i])}</span><b>{p[i]:.1%}</b></div>'
+                f'<div class="terra-track" aria-hidden="true"><div style="width:{100 * p[i]:.1f}%"></div></div></div>'
             )
         if p[top] < 0.7 or p[top] - p[order[1]] < 0.25:
             st.warning("Ambiguous tile • review the alternatives manually.")
         st.caption(
-            "Scores describe the model’s preference. Even a high score can be wrong, especially outside Europe."
+            "Scores show the model’s preference, not certainty. Results on unfamiliar locations need extra review."
         )
         if st.toggle("Show Grad-CAM heatmap"):
             with lock:
@@ -123,10 +122,11 @@ def compare_ui():
     from src.change import compare, pdf
     from src.satellite import grid, scene
 
-    st.subheader("Bengaluru • dry season")
-    st.caption(
-        "Click a centre for a 3.2 km square. Each year uses 1 January – 28 February. Live imagery requires network access."
+    section(
+        "02 / Time comparison", "Compare land cover over time",
+        "Pick a location near Bengaluru, choose two years, then review changes in predicted land cover.",
     )
+    st.caption("Bengaluru • 3.2 km study area • January–February only • Live Sentinel-2 imagery")
     m = folium.Map(location=[12.97, 77.59], zoom_start=10)
     m.add_child(folium.LatLngPopup())
     click = st_folium(
@@ -145,6 +145,7 @@ def compare_ui():
         "Later year", range(old + 1, 2027), index=None, placeholder="Choose year"
     )
     if not new:
+        st.info("Choose a later year to enable the comparison.")
         return
     key = (lat, lon, old, new)
     if st.button("Compare observations", type="primary"):
@@ -173,8 +174,10 @@ def compare_ui():
     info = [f"Centre {lat:.5f}, {lon:.5f}"] + [
         s[2] + "   " + s[3] for s in [first, last]
     ]
+    st.subheader("Before and after")
     overlay = st.toggle("Review grid", True)
     for i, (column, s) in enumerate(zip(st.columns(2), [first, last])):
+        column.markdown("**Earlier observation**" if i == 0 else "**Later observation**")
         column.image(
             images[i] if overlay else s[0], caption=info[i + 1], width="stretch"
         )
@@ -184,7 +187,9 @@ def compare_ui():
     if df.empty:
         st.warning("0 of 25 pairs usable.")
         return
-    st.subheader(f"{df.changed.sum()} flagged   ·   {len(df)} of 25 pairs usable")
+    review, coverage = st.columns(2)
+    review.metric("Flagged for review", int(df.changed.sum()))
+    coverage.metric("Usable tile pairs", f"{len(df)} / 25")
     st.caption(
         "Review manually. Shares describe dominant tile labels, not area. The Indian sample measured single-date labels only. Bengaluru change detection remains unvalidated."
     )
@@ -227,6 +232,10 @@ def main():
     if map_tab.open:
         compare_ui()
     if details.open:
+        section(
+            "03 / Model evidence", "What the model was tested on",
+            "See the EuroSAT benchmark and the separate India evaluation. The two tests use different class definitions.",
+        )
         india = json.loads(Path("reports/india.json").read_text())
         if india["sha256"] == report["sha256"]:
             st.subheader("India · independent evaluation")
@@ -277,4 +286,7 @@ def main():
 
 
 main()
-st.html('<div class="credit">Developed by Aman Kumar IITDelhi</div>')
+st.html("""<footer class="terra-footer">
+    <span><strong>TerraWatch AI</strong> · Developed by Aman Kumar, IIT Delhi</span>
+    <span>Research prototype · Review predictions before use</span>
+</footer>""")

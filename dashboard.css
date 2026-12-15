@@ -1,0 +1,32 @@
+/* TerraWatch dashboard presentation. Built-in widgets retain Streamlit semantics. */
+:root{--terra-ink:#102a39;--terra-muted:#48626d;--terra-teal:#006951;--terra-line:#d7e3e6}
+.block-container{max-width:1240px;padding:3.6rem clamp(1rem,3vw,2.8rem) 2.3rem}
+[data-testid="stHeader"]{background:transparent}
+[data-testid="stImage"] img,[data-testid="stIFrame"]{border-radius:14px}
+[data-baseweb="tab-list"]{gap:clamp(.4rem,2vw,1.75rem);border-bottom:1px solid var(--terra-line)}
+[data-baseweb="tab"]{min-height:48px}
+[data-baseweb="tab"] p{font-weight:650;font-size:clamp(.85rem,2.5vw,.98rem)}
+[data-testid="stMetric"]{background:#fff;border:1px solid var(--terra-line);border-radius:15px;padding:1rem 1.15rem}
+.terra-hero{isolation:isolate;position:relative;overflow:hidden;border-radius:24px;padding:clamp(1.35rem,4.7vw,3.3rem);color:#f4fffc;background:linear-gradient(120deg,#0b2335 18%,#103a43 66%,#0a544e);box-shadow:0 14px 28px rgba(16,42,57,.12)}
+.terra-hero:after{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-7rem -9rem -7rem 42%;transform:rotate(-23deg);background:repeating-radial-gradient(ellipse at center,transparent 0 14px,#9ef6d550 15px,transparent 16px 25px);mask-image:radial-gradient(ellipse,#000,transparent 68%)}
+.terra-hero .terra-kicker{color:#a5e6d1}
+.terra-hero h1{margin:.25rem 0 .45rem;padding:0;color:#f4fffc;font-size:clamp(2.3rem,6vw,4.05rem);letter-spacing:-.055em;line-height:1.06}
+.terra-hero h1 span{color:#a5e6d1}
+.terra-hero p{color:#d7e9ea;margin:0;max-width:38rem;font-size:clamp(.96rem,2vw,1.12rem)}
+.terra-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.3rem}
+.terra-chips span{color:#e3faf4;background:#c9fff314;border:1px solid #d3fff34d;border-radius:100px;padding:.32rem .7rem;font-size:.76rem}
+.terra-kicker{color:var(--terra-teal);font-size:.72rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase}
+.terra-section h2{font-size:clamp(1.45rem,3vw,2rem);line-height:1.19;letter-spacing:-.03em;margin:.16rem 0;padding:0;color:var(--terra-ink)}
+.terra-section p{color:var(--terra-muted);margin:.35rem 0 0;max-width:60ch}
+.terra-label{display:flex;justify-content:space-between;align-items:center;gap:.75rem;border-bottom:1px solid var(--terra-line);padding-bottom:.75rem;margin-bottom:.15rem}
+.terra-pill{background:#e5f5ef;color:#005946;border:1px solid #c8e5dc;border-radius:100px;padding:.22rem .55rem;font-size:.73rem;font-weight:650}
+.terra-prediction{background:#ebf7f3;border:1px solid #d1eae1;border-radius:15px;padding:1rem;margin-bottom:1.05rem}
+.terra-prediction strong{display:block;color:var(--terra-ink);font-size:clamp(1.5rem,4vw,2.1rem);letter-spacing:-.045em;line-height:1.18;margin-top:.28rem}
+.terra-score>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;color:var(--terra-ink);font-size:.9rem}
+.terra-score b{font-variant-numeric:tabular-nums}
+.terra-track{height:7px;background:#e2ebed;border-radius:9px;margin:.35rem 0 .85rem;overflow:hidden}
+.terra-track div{height:100%;background:#77ad9e;border-radius:9px}
+.terra-score.is-top .terra-track div{background:#007457}
+.terra-footer{display:flex;gap:1rem;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--terra-line);padding:1rem 0 0;margin-top:1.6rem;color:var(--terra-muted);font-size:.8rem}
+.terra-footer strong{color:var(--terra-ink)}
+@media(max-width:600px){.block-container{padding-top:3rem}.terra-hero{border-radius:17px}.terra-footer{gap:.45rem}}
