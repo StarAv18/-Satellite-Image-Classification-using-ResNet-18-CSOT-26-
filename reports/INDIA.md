@@ -1,4 +1,6 @@
-# TerraWatch AI · Independent evaluation on Indian imagery
+# Original EuroSAT model · Indian evaluation
+
+[See the current India v1 evaluation and matched comparison](REGIONAL.md).
 
 **412 of 652 tiles agreed with the expert majority (63.19%).** Four-group macro-F1 was 0.736. These are results for selected Indian locations, not a national estimate or a measure of change detection. They cannot be directly compared to the 10-class EuroSAT result. There was no fine-tuning, recalibration or selection of model weights on these sites.
 

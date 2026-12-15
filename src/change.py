@@ -4,10 +4,11 @@ import numpy as np
 import pandas as pd
 from PIL import Image, ImageDraw
 
-from .predict import batch, labels
+from .predict import batch
 
 
 def compare(a, b, bundle):
+    labels = bundle[1]["labels"]
     valid = a[1] & b[1]
     if valid.shape != (320, 320) or any(
         s[0].size != (320, 320) or s[1].shape != (320, 320) for s in (a, b)
@@ -41,6 +42,7 @@ def compare(a, b, bundle):
                 score_before=p.max(),
                 score_after=q.max(),
                 changed=changed,
+                low_score=bool(min(p.max(), q.max()) < 0.9),
             )
             for im in previews:
                 ImageDraw.Draw(im).rectangle(

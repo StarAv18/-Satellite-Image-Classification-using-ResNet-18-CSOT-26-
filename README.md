@@ -8,6 +8,12 @@ Classify a Sentinel-2 RGB tile, inspect the evidence and review possible changes
 
 [Open the executed learning notebook](Learn_TerraWatch.ipynb) · [Test metrics](reports/test.json) · Original notebooks [Week 2](archive/week_2_cv.ipynb) and [Week 3](archive/week3cv.ipynb)
 
+## Which model should I use?
+
+**India v1** is the default for classification and Bengaluru comparisons. Use it on Sentinel-2 tiles dominated by water, trees, crops or built-up land. It agreed with expert annotations on **577/652 tiles (88.50%)** across 20 Indian sites. Pooling the old model into the same four groups gave 83.74%. The observed gain is uncertain across locations. [Read the comparison and limitations](reports/REGIONAL.md).
+
+**EuroSAT** retains the original ten classes. Its European benchmark covers a different task. Select it when you need labels such as River or Highway.
+
 ## Deploy
 
 [Deploy TerraWatch on Streamlit Community Cloud](https://share.streamlit.io/deploy?repository=StarAv18%2F-Satellite-Image-Classification-using-ResNet-18-CSOT-26-&branch=main&mainModule=app.py). Sign in with GitHub, verify main and app.py, then choose Python 3.12 under Advanced settings. Linux x86-64 uses checksum-pinned CPU wheels. No secrets are required for public Sentinel-2 data.
@@ -28,9 +34,9 @@ python -m streamlit run app.py
 
 On Windows PowerShell create the environment with `py -3.12 -m venv .venv` and activate with `.\.venv\Scripts\Activate.ps1`. Run the same Python commands after activation. To deploy with Streamlit Community Cloud, select this repository, main, app.py and Python 3.12. Use the CPU wheels on resource-constrained hosts. Test an upload, Grad-CAM, live imagery and both report formats after deployment.
 
-The offline classifier includes ten validation examples and a Git-versioned checkpoint in release/terra.pt. Restore the model and report from the same revision. The app checks the SHA-256 recorded in reports/test.json before loading. Use only trusted revisions. Uploads are processed in memory. Avoid photos and screenshots. Supply a square satellite patch about 640 m across.
+The offline classifier includes fourteen validation examples, release/terra.pt and release/india.pt. Restore the model and report from the same revision. The app checks the SHA-256 recorded in reports/test.json and reports/regional.json before loading. Use only trusted revisions. Uploads are processed in memory. Avoid photos and screenshots. Supply a square satellite patch about 640 m across.
 
-## Evidence
+## Original EuroSAT model evidence
 
 3,936 correct of 4,050 held-out tiles (97.19% accuracy, macro-F1 0.9706). Permanent crop had the lowest recall at 92.8%. Scores are temperature-scaled model outputs. A high score can occur even on an unfamiliar image. Grad-CAM is a coarse view of the last block only. The manual review thresholds are heuristics.
 
@@ -53,6 +59,6 @@ The alternative `python -m src.train --seed 42 --epochs 10 --batch-size 32` fine
 
 ## Change review
 
-Click near Bengaluru to select a 3.2 km square. Compare January–February observations using the Microsoft Planetary Computer STAC and signed Sentinel-2 L2A assets. Network access to the catalog, Azure storage and map tiles is required. The search examines up to six low-cloud candidates per window under 20% scene cloud. Both are warped to a shared 10 m EPSG:32643 grid. RGB uses bilinear resampling, asset scale/offset or raster metadata (fallback scale 0.0001, offset −0.1 from Sentinel-2 processing baseline 04.00 onward and zero before that), then linear clipping at 0.30 reflectance. Check radiometry against scene metadata before interpreting changes. This rendering has not been validated against local labels.
+Click near Bengaluru to select a 3.2 km square. Compare January–February observations using the Microsoft Planetary Computer STAC and signed Sentinel-2 L2A assets. Network access to the catalog, Azure storage and map tiles is required. The search examines up to six low-cloud candidates per window under 20% scene cloud. Both are warped to a shared 10 m EPSG:32643 grid. RGB uses bilinear resampling, asset scale/offset or raster metadata (fallback scale 0.0001, offset −0.1 from Sentinel-2 processing baseline 04.00 onward and zero before that), then linear clipping at 0.30 reflectance. Check radiometry against scene metadata before interpreting changes. The single-date Indian benchmark does not establish accuracy for changes in Bengaluru.
 
-Nearest-neighbour SCL classes 4–6 define usable pixels. Common coverage must reach 90% per tile. Excluded pixels are filled identically. Tile IDs run left to right from the top. Orange outlines flag differing dominant labels. Cloud, seasonal and sensor effects can look like changes. Shares use only valid pairs and do not measure land area. Source imagery contains modified Copernicus Sentinel data. Offline tests cover identical scenes and cloud exclusion. A live browser check at 12.97° N, 77.59° E compared 18 February 2020 with 21 February 2025. All 25 pairs were usable and three were flagged for review. Download the [review PDF](reports/bengaluru.pdf) or [tile CSV](reports/bengaluru.csv).
+Nearest-neighbour SCL classes 4–6 define usable pixels. Common coverage must reach 90% per tile. Excluded pixels are filled identically. Tile IDs run left to right from the top. Orange outlines flag differing dominant labels. Cloud, seasonal and sensor effects can look like changes. Shares use only valid pairs and do not measure land area. Source imagery contains modified Copernicus Sentinel data. Offline tests cover identical scenes and cloud exclusion. A live browser check at 12.97° N, 77.59° E compared 18 February 2020 with 21 February 2025. All 25 pairs were usable and two were flagged for review by India v1. Both warrant manual review. Download the [review PDF](reports/regional_bengaluru.pdf) or [tile CSV](reports/regional_bengaluru.csv).
