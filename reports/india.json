@@ -1,0 +1,62 @@
+{
+  "sha256": "2348dd475acf6aad550c40ae83f8cbd1fa8b2cdd03ec9639c0b7b74f9e917cfc",
+  "sites": 20,
+  "scenes": 18,
+  "candidates": 1344,
+  "excluded": {
+    "low coverage": 353,
+    "no majority": 333,
+    "unsupported": 6
+  },
+  "tested": 652,
+  "correct": 412,
+  "accuracy": 0.6319018404907976,
+  "interval": [
+    0.5181786071071786,
+    0.7422827687776139
+  ],
+  "metrics": {
+    "Water": {
+      "precision": 0.8032786885245902,
+      "recall": 0.7424242424242424,
+      "f1-score": 0.7716535433070866,
+      "support": 66.0
+    },
+    "Trees": {
+      "precision": 0.9081632653061225,
+      "recall": 0.4972067039106145,
+      "f1-score": 0.6425992779783394,
+      "support": 179.0
+    },
+    "Crops": {
+      "precision": 0.8585365853658536,
+      "recall": 0.64,
+      "f1-score": 0.7333333333333333,
+      "support": 275.0
+    },
+    "Built": {
+      "precision": 0.8596491228070176,
+      "recall": 0.7424242424242424,
+      "f1-score": 0.7967479674796748,
+      "support": 132.0
+    },
+    "micro avg": {
+      "precision": 0.8619246861924686,
+      "recall": 0.6319018404907976,
+      "f1-score": 0.7292035398230089,
+      "support": 652.0
+    },
+    "macro avg": {
+      "precision": 0.857406915500896,
+      "recall": 0.6555137971897749,
+      "f1-score": 0.7360835305246085,
+      "support": 652.0
+    },
+    "weighted avg": {
+      "precision": 0.8667927348444096,
+      "recall": 0.6319018404907976,
+      "f1-score": 0.7251408021324758,
+      "support": 652.0
+    }
+  }
+}

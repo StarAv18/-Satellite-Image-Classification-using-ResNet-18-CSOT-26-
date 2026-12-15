@@ -34,7 +34,7 @@ The offline classifier includes ten validation examples and a Git-versioned chec
 
 3,936 correct of 4,050 held-out tiles (97.19% accuracy, macro-F1 0.9706). Permanent crop had the lowest recall at 92.8%. Scores are temperature-scaled model outputs. A high score can occur even on an unfamiliar image. Grad-CAM is a coarse view of the last block only. The manual review thresholds are heuristics.
 
-[EuroSAT RGB](https://github.com/phelber/EuroSAT) by Helber et al., derived from Copernicus Sentinel-2. Samples retain source filenames. The official download was inaccessible during training. We used [this mirror at 8ec5d20](https://github.com/HasanBank/EuroSat-DataSet/tree/8ec5d20ec521da8c77d23aee1d9ea5ab3551e299), checked counts and exact cross-split file hashes, but could not verify byte equivalence with the official archive. The stratified random split (seed 42, 18,900 / 4,050 / 4,050) does not rule out spatial dependence. No Indian accuracy claim.
+[EuroSAT RGB](https://github.com/phelber/EuroSAT) by Helber et al., derived from Copernicus Sentinel-2. Samples retain source filenames. The official download was inaccessible during training. We used [this mirror at 8ec5d20](https://github.com/HasanBank/EuroSat-DataSet/tree/8ec5d20ec521da8c77d23aee1d9ea5ab3551e299), checked counts and exact cross-split file hashes, but could not verify byte equivalence with the official archive. The stratified random split (seed 42, 18,900 / 4,050 / 4,050) does not rule out spatial dependence. An independent evaluation on 652 tiles from 20 Indian sites found **63.19% agreement across four broad groups**. See the [India validation report](reports/INDIA.md) for coverage, class mapping and limitations. This does not establish nationwide or Bengaluru accuracy.
 
 ## Reproduce
 

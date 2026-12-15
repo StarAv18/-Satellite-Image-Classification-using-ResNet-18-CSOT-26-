@@ -186,7 +186,7 @@ def compare_ui():
         return
     st.subheader(f"{df.changed.sum()} flagged   ·   {len(df)} of 25 pairs usable")
     st.caption(
-        "Review manually. Shares describe dominant tile labels, not area. Accuracy in India has not been measured."
+        "Review manually. Shares describe dominant tile labels, not area. The Indian sample measured single-date labels only. Bengaluru change detection remains unvalidated."
     )
     st.bar_chart(
         pd.DataFrame(
@@ -227,6 +227,39 @@ def main():
     if map_tab.open:
         compare_ui()
     if details.open:
+        india = json.loads(Path("reports/india.json").read_text())
+        if india["sha256"] == report["sha256"]:
+            st.subheader("India · independent evaluation")
+            a, b, c = st.columns(3)
+            a.metric("Four-group agreement", f"{india['accuracy']:.2%}")
+            b.metric("Macro F1", f"{india['metrics']['macro avg']['f1-score']:.3f}")
+            c.metric("Eligible tiles", f"{india['tested']} / {india['candidates']:,}")
+            st.caption(
+                f"{india['correct']} matches across {india['sites']} sites in 2018–19. Expert annotations from Dynamic World Test Tiles. The sample does not establish nationwide, Bengaluru or change-detection accuracy."
+            )
+            with st.expander("India · class results and method"):
+                st.dataframe(
+                    pd.DataFrame(
+                        {
+                            k: india["metrics"][k]
+                            for k in ("Water", "Trees", "Crops", "Built")
+                        }
+                    ).T
+                )
+                lo, hi = india["interval"]
+                st.write(
+                    f"95% scene bootstrap interval for agreement: {lo:.1%}–{hi:.1%}. A tile needed ≥90% valid pixels and an expert majority over half the full tile. The four groups combine related EuroSAT classes. Unmatched predictions count as errors."
+                )
+                st.markdown(
+                    "[Read the validation report and exclusions](https://github.com/StarAv18/-Satellite-Image-Classification-using-ResNet-18-CSOT-26-/blob/main/reports/INDIA.md)"
+                )
+                st.download_button(
+                    "Download India evaluation CSV",
+                    Path("reports/india_tiles.csv").read_bytes(),
+                    "india_tiles.csv",
+                    "text/csv",
+                )
+        st.subheader("EuroSAT · 10 classes")
         a, b, c = st.columns(3)
         a.metric("Test accuracy", f"{report['accuracy']:.2%}")
         b.metric("Macro F1", f"{report['macro avg']['f1-score']:.3f}")
