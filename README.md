@@ -1,5 +1,7 @@
 # TerraWatch AI
 
+**[Launch the live TerraWatch AI app](https://starav18--satellite-image-classification-using-resne-app-k5v5e4.streamlit.app/)**
+
 Classify a Sentinel-2 RGB tile, inspect the evidence and review possible changes around Bengaluru. Developed by Aman Kumar IITDelhi.
 
 ![TerraWatch sample prediction](reports/demo.png)
